@@ -1,26 +1,26 @@
 # API de Chamados de Suporte
 
-## 1. Estudante
-Joenio Borges de Araujo
+## Curso: Analise e Desenvolvimento de sistemas
+## Aluno: Joenio Borges de Araujo
 
-## 2. Objetivo do Projeto
+## Objetivo do Projeto
 Evoluir a API de chamados de suporte em Python e Flask com gerenciamento de ambiente via `uv`, implementando cadastro, listagem e consulta de chamados por identificador em memória.
 
-## 3. Instalação das Dependências
+## Instalação das Dependências
 Na raiz do projeto, execute:
 
 ```bash
 uv sync --locked
 ```
 
-## 4. Execução da Aplicação
+## Execução da Aplicação
 Para executar a aplicação no GitHub Codespaces:
 
 ```bash
 uv run flask --app app run --host=0.0.0.0 --port=5000
 ```
 
-## 5. Endpoints e Exemplo de Cadastro
+## Endpoints e Exemplo de Cadastro
 
 ### Endpoints
 - `GET /` — Verifica o funcionamento inicial da API (`200 OK`).
