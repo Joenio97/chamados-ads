@@ -1,41 +1,55 @@
-# chamados-ads
-
 # API de Chamados de Suporte
 
 ## 1. Estudante
 Joenio Borges de Araujo
 
 ## 2. Objetivo do Projeto
-Criar a estrutura inicial da API de chamados de suporte utilizando Python e Flask, com gerenciamento de ambiente e dependências realizado pelo `uv`.
+Evoluir a API de chamados de suporte em Python e Flask com gerenciamento de ambiente via `uv`, implementando cadastro, listagem e consulta de chamados por identificador em memória.
 
 ## 3. Instalação das Dependências
-Na raiz do projeto, execute o comando abaixo para instalar as dependências exatamente conforme definidas no arquivo `uv.lock`:
+Na raiz do projeto, execute:
 
 ```bash
 uv sync --locked
 ```
 
 ## 4. Execução da Aplicação
-Para executar a aplicação no GitHub Codespaces, utilize o comando:
+Para executar a aplicação no GitHub Codespaces:
 
 ```bash
 uv run flask --app app run --host=0.0.0.0 --port=5000
 ```
 
-## 5. Acesso à Rota Inicial e Resposta Esperada
-Com o servidor em execução, acesse a rota `GET /` pelo navegador (utilizando o endereço gerado na aba **Portas** para a porta `5000`) ou via terminal com:
+## 5. Endpoints e Exemplo de Cadastro
+
+### Endpoints
+- `GET /` — Verifica o funcionamento inicial da API (`200 OK`).
+- `POST /chamados` — Cadastra um novo chamado em memória e retorna status `201`.
+- `GET /chamados` — Lista todos os chamados cadastrados (`200 OK`).
+- `GET /chamados/{id}` — Consulta um chamado pelo identificador inteiro (`200 OK` ou `404 Not Found`).
+
+### Exemplo de cadastro (`POST /chamados`)
 
 ```bash
-curl -i http://localhost:5000/
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media"
+  }'
 ```
 
-A resposta esperada deve conter:
-- **Código de status HTTP:** `200 OK`
-- **Cabeçalho:** `Content-Type: application/json`
-- **Corpo (JSON):**
+Resposta esperada (`201 Created`):
 
 ```json
 {
-  "mensagem": "API de chamados em funcionamento"
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "id": 1,
+  "prioridade": "media",
+  "solicitante": "Ana",
+  "status": "aberto",
+  "titulo": "Impressora sem conexão"
 }
 ```
