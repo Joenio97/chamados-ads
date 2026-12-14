@@ -1,13 +1,7 @@
-# Registro de Testes Manuais — CRUD de Chamados (Swagger UI)
+# Registro de Testes Manuais — CRUD Persistido em SQLite (Swagger UI)
 
-## 1. Listar sem registros
-- **Operação executada:** `GET /chamados`
-- **Resultado esperado:** Status `200` e array vazio `[]`.
-- **Status e resultado observados:** Status `200` e corpo `[]`.
-- **Indicação de sucesso ou falha:** Sucesso.
-
-## 2. Cadastrar dois chamados diferentes
-- **Operação executada:** `POST /chamados` (duas execuções no Swagger UI)
+## 1. Cadastro de chamados e persistência após reinício da API
+- **Operação executada:** `POST /chamados` (cadastro de dois chamados), reinício do servidor Flask e consulta via `GET /chamados` e `GET /chamados/{id}`
 - **JSON enviado (Chamado 1):**
 ```json
 {
@@ -26,74 +20,35 @@
   "prioridade": "alta"
 }
 ```
-- **Resultado esperado:** Status `201` em ambos, com IDs distintos e `"status": "aberto"`.
-- **Status e resultado observados:** Status `201` em ambas as execuções; primeiro chamado criado com `"id": 1` e `"status": "aberto"`, e segundo chamado criado com `"id": 2` e `"status": "aberto"`.
+- **Resultado esperado:** Status `201` com `"status": "aberto"` em ambos os cadastros; após reiniciar a API, `GET /chamados` retorna `200` com os registros preservados e `GET /chamados/{id}` retorna `200` para cada ID criado.
+- **Status e resultado observados:** Status `201` na criação de ambos os chamados com `"status": "aberto"`; após reiniciar o Flask, os registros continuaram salvos no SQLite e foram consultados com sucesso (`200`) na listagem e por ID.
 - **Indicação de sucesso ou falha:** Sucesso.
 
-## 3. Listar os chamados
-- **Operação executada:** `GET /chamados`
-- **Resultado esperado:** Status `200` com os dois chamados cadastrados.
-- **Status e resultado observados:** Status `200` retornando o array com os dois chamados (`id: 1` e `id: 2`).
-- **Indicação de sucesso ou falha:** Sucesso.
-
-## 4. Consultar cada chamado pelo ID
-- **Operação executada:** `GET /chamados/{chamado_id}` para `id = 1` e `id = 2`
-- **Resultado esperado:** Status `200` e dados correspondentes de cada chamado.
-- **Status e resultado observados:** Status `200` em ambas as consultas, exibindo os dados correspondentes de cada chamado.
-- **Indicação de sucesso ou falha:** Sucesso.
-
-## 5. Atualizar o primeiro chamado
-- **Operação executada:** `PUT /chamados/{chamado_id}` para `id = 1`
+## 2. Atualização de chamado e persistência após reinício
+- **Operação executada:** `PUT /chamados/{id_1}`, reinício do servidor Flask e consulta via `GET /chamados/{id_1}` e `GET /chamados/{id_2}`
 - **JSON enviado:**
 ```json
 {
-  "titulo": "Impressora sem conexão - laboratório atualizado",
-  "descricao": "A impressora voltou a aparecer na rede após trocar o cabo.",
+  "titulo": "Impressora sem conexão - atualizado",
+  "descricao": "Cabo de rede substituído e teste realizado.",
   "solicitante": "Ana",
-  "status": "em andamento",
-  "prioridade": "alta"
+  "prioridade": "alta",
+  "status": "em andamento"
 }
 ```
-- **Resultado esperado:** Status `200`, mesmo ID e campos atualizados.
-- **Status e resultado observados:** Status `200`, mantendo `"id": 1` e retornando os campos atualizados.
+- **Resultado esperado:** Status `200` na atualização, preservando o ID; após reiniciar a API, `GET /chamados/{id_1}` exibe os dados atualizados (`200`) e `GET /chamados/{id_2}` permanece inalterado (`200`).
+- **Status e resultado observados:** Status `200` na atualização; após reiniciar a API, o primeiro chamado manteve os valores atualizados e o segundo permaneceu sem alterações.
 - **Indicação de sucesso ou falha:** Sucesso.
 
-## 6. Consultar os dois chamados novamente
-- **Operação executada:** `GET /chamados/{chamado_id}` para `id = 1` e `id = 2`
-- **Resultado esperado:** Status `200` em ambos; primeiro chamado atualizado e segundo preservado.
-- **Status e resultado observados:** Status `200` em ambos; chamado `1` com os novos valores e chamado `2` preservado sem alterações.
+## 3. Exclusão de chamado e persistência após reinício
+- **Operação executada:** `DELETE /chamados/{id_1}`, reinício do servidor Flask, `GET /chamados/{id_1}` e `GET /chamados`
+- **Resultado esperado:** Status `204` sem corpo na exclusão; após reiniciar a API, `GET /chamados/{id_1}` retorna `404` com mensagem JSON e `GET /chamados` retorna `200` apenas com o segundo chamado.
+- **Status e resultado observados:** Status `204` sem corpo na remoção; após reiniciar a API, consultar o ID excluído retornou `404` e a listagem exibiu apenas o segundo chamado.
 - **Indicação de sucesso ou falha:** Sucesso.
 
-## 7. Excluir o primeiro chamado
-- **Operação executada:** `DELETE /chamados/{chamado_id}` para `id = 1`
-- **Resultado esperado:** Status `204`, sem corpo.
-- **Status e resultado observados:** Status `204` sem corpo de resposta.
+## 4. Consulta, atualização e exclusão de ID inexistente
+- **Operação executada:** `GET /chamados/9999`, `PUT /chamados/9999` e `DELETE /chamados/9999`
+- **Resultado esperado:** Status `404` em todas as operações com ID inexistente, sem alterar os registros existentes no banco.
+- **Status e resultado observados:** Status `404` em `GET`, `PUT` e `DELETE` para ID inexistente, preservando o registro restante no banco.
 - **Indicação de sucesso ou falha:** Sucesso.
-
-## 8. Consultar o chamado excluído
-- **Operação executada:** `GET /chamados/{chamado_id}` para `id = 1`
-- **Resultado esperado:** Status `404` e mensagem JSON informando que não foi encontrado.
-- **Status e resultado observados:** Status `404` com mensagem JSON informando que o chamado não foi encontrado.
-- **Indicação de sucesso ou falha:** Sucesso.
-
-## 9. Listar novamente
-- **Operação executada:** `GET /chamados`
-- **Resultado esperado:** Status `200` contendo apenas o segundo chamado.
-- **Status e resultado observados:** Status `200` retornando apenas o chamado de `id = 2`.
-- **Indicação de sucesso ou falha:** Sucesso.
-
-## 10. Atualizar e excluir um ID inexistente
-- **Operação executada:** `PUT /chamados/9999` e `DELETE /chamados/9999`
-- **JSON enviado no PUT:**
-```json
-{
-  "titulo": "Teste inexistente",
-  "descricao": "Não deve criar registro novo.",
-  "solicitante": "Ana",
-  "status": "aberto",
-  "prioridade": "baixa"
-}
-```
-- **Resultado esperado:** Status `404` em ambas as operações, sem alterar os registros existentes.
-- **Status e resultado observados:** Status `404` em ambas as chamadas, mantendo o chamado de `id = 2` intacto e sem criar novo registro.
-- **Indicação de sucesso ou falha:** Sucesso.
+````
